@@ -5,7 +5,7 @@ Streets from OpenStreetMap become dirt paths, every house becomes a fenced lot o
 tall grass ready to harvest, the rest of town is open pasture, and the town is
 surrounded by forest.
 
-**Play:** run it locally (below), or turn on GitHub Pages (Settings → Pages → `main` / root) to play from an iPad.
+**Play:** https://truffio.github.io/lorraine-farm/ (works on iPad too)
 
 ## Controls
 - **Keyboard:** Arrows / WASD to walk, Shift to run, `+` / `-` (or mouse wheel) to zoom
