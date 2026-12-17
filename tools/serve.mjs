@@ -6,10 +6,10 @@ const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
 const port = Number(process.argv[2]) || 8080;
 createServer(async (req, res) => {
-  const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([\\/])+/, '');
+  const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([\\/])+/, '') || 'index.html';
   try {
-    const body = await readFile(join(root, p || 'index.html'));
-    res.writeHead(200, { 'Content-Type': types[extname(p || '.html')] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const body = await readFile(join(root, p));
+    res.writeHead(200, { 'Content-Type': types[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
 }).listen(port, () => console.log(`Lorraine Farm on http://localhost:${port}`));
