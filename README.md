@@ -27,7 +27,7 @@ Map data © OpenStreetMap contributors, available under the ODbL.
 
 ## Code
 - `src/world.js`: OSM data to world: terrain mask (collision, forest), spatial index
-- `src/chunks.js`: renders the world in cached 64 m chunks
-- `src/assets.js`: all art drawn in code (grass, paths, fields, trees, farmer sprite)
+- `src/chunks.js`: renders pixel-art chunks (class map, then palette and 1px outlines), with 3 zoom levels of detail
+- `src/assets.js`: all art drawn in code, in a soft 16x16 style inspired by Cozy Lands (trees, decor, farmer)
 - `src/input.js`: keyboard, virtual joystick and pinch zoom
 - `src/main.js`: game loop, camera, minimap, HUD

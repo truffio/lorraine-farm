@@ -26,165 +26,167 @@ function canvas(w, h) {
   return c;
 }
 
-function noiseTile(size, base, specks, seed, extra) {
-  const c = canvas(size, size);
-  const g = c.getContext('2d');
-  g.fillStyle = base; g.fillRect(0, 0, size, size);
-  const r = rng(seed);
-  for (const [color, count, w, h] of specks) {
-    g.fillStyle = color;
-    for (let i = 0; i < count; i++) {
-      const x = Math.floor(r() * size), y = Math.floor(r() * size);
-      g.fillRect(x, y, w, h);
-      // wrap so the tile is seamless
-      if (x + w > size) g.fillRect(x - size, y, w, h);
-      if (y + h > size) g.fillRect(x, y - size, w, h);
-    }
+// Terrain palette (Cozy Lands-like: soft greens, warm tan dirt, teal water)
+export const PAL_T = {
+  forest: ['#5e9a45', '#548d3e', '#67a54b'],
+  grass: ['#96c85a', '#8bbd52', '#a3d266'],
+  grassEdge: '#4f8c3a', grassRim: '#b6df78', townEdge: '#4a8237',
+  lot: ['#b4d36b', '#a6c65f', '#d6d07a'],
+  path: ['#e5ab72', '#d4955c', '#f0c693'], pathEdge: '#a8633f', pathShade: '#cf9360',
+  water: ['#7fcbd4', '#9adbe0', '#bcecef'], waterEdge: '#4f9bb3',
+};
+
+// Pixel-filled disc (crisp, no anti-aliasing).
+function blob(g, cx, cy, rx, ry, color) {
+  ry = ry ?? rx;
+  g.fillStyle = color;
+  for (let y = -ry; y <= ry; y++) {
+    const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+    g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1);
   }
-  if (extra) extra(g, r, size);
-  return c;
 }
 
-export function makeTiles() {
-  const grass = noiseTile(128, '#6fae4a', [
-    ['#66a444', 500, 2, 2], ['#78b752', 400, 2, 2], ['#5f9a3e', 180, 1, 3],
-    ['#86c35c', 160, 1, 3], ['#5a943b', 60, 1, 2],
-  ], 1);
-  const forest = noiseTile(128, '#3d6630', [
-    ['#365c2b', 500, 2, 2], ['#457337', 300, 2, 2], ['#2f5226', 120, 3, 2],
-    ['#5b6b2e', 40, 2, 1],
-  ], 2);
-  const dirt = noiseTile(128, '#c09062', [
-    ['#b5865a', 600, 2, 2], ['#ca9c6e', 400, 2, 2], ['#a87a4f', 160, 1, 1],
-    ['#dcb68a', 70, 2, 1], ['#8f6845', 50, 1, 1],
-  ], 3);
-  const field = noiseTile(128, '#93bd52', [['#8ab44b', 400, 2, 2], ['#9fc85c', 300, 2, 2]], 4, (g, r, s) => {
-    // rows of tall grass tufts with golden tips: "ready to harvest"
-    for (let y = 2; y < s; y += 8) {
-      for (let x = 0; x < s; x += 3) {
-        const jx = x + Math.floor(r() * 2), h = 3 + Math.floor(r() * 3);
-        g.fillStyle = '#6f9a3a'; g.fillRect(jx, y + 4 - h, 1, h + 1);
-        g.fillStyle = r() < 0.5 ? '#e2cf6e' : '#cdbb55'; g.fillRect(jx, y + 4 - h, 1, 1);
-      }
-      g.fillStyle = 'rgba(70,100,30,0.25)'; g.fillRect(0, y + 5, s, 1);
-    }
-  });
-  const water = noiseTile(128, '#4a8fc6', [['#4587bd', 300, 3, 2], ['#5299cf', 200, 3, 1]], 5, (g, r, s) => {
-    g.fillStyle = '#8cc4ea';
-    for (let i = 0; i < 40; i++) g.fillRect(Math.floor(r() * s), Math.floor(r() * s), 3 + Math.floor(r() * 4), 1);
-  });
-  return { grass, forest, dirt, field, water };
+// Adds a 1px outline around every opaque pixel, like hand-made pixel art.
+function outline(c, color) {
+  const g = c.getContext('2d');
+  const { width: w, height: h } = c;
+  const d = g.getImageData(0, 0, w, h).data;
+  const a = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 40;
+  g.fillStyle = color;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (!a(x, y) && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) g.fillRect(x, y, 1, 1);
+  return c;
 }
 
 // ---- Trees --------------------------------------------------------------
+// Each tree sprite has its foot (trunk base) at bottom-centre, 2px above the bottom edge.
 
-function blob(g, cx, cy, rad, color) {
-  g.fillStyle = color;
-  for (let y = -rad; y <= rad; y++) {
-    const w = Math.round(Math.sqrt(rad * rad - y * y));
-    g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1);
-  }
+const LEAF = {
+  green: { o: '#2b4a2c', d: '#3e7a3a', m: '#5c9e45', l: '#86c255', h: '#b2de6e' },
+  pine: { o: '#253f2c', d: '#2f6640', m: '#448a4c', l: '#68ad5a', h: '#97d07a' },
+  orange: { o: '#6b3a22', d: '#c4652f', m: '#e58c3a', l: '#f5b356', h: '#fbd88a' },
+  yellow: { o: '#6b5222', d: '#c9a13a', m: '#e6c24f', l: '#f5dc76', h: '#fdf0a8' },
+};
+const TRUNK = { o: '#4a2e1c', m: '#8a5a36', l: '#a8744a' };
+
+function shadow(g, cx, y, rx) {
+  blob(g, cx, y, rx, 2, 'rgba(38,70,30,0.35)');
 }
 
-function maple(seed, palette) {
-  const c = canvas(44, 58), g = c.getContext('2d'), r = rng(seed);
-  g.fillStyle = 'rgba(0,0,0,0.22)'; blob(g, 22, 54, 3, 'rgba(0,0,0,0.22)');
-  g.fillStyle = 'rgba(20,40,10,0.25)'; g.fillRect(9, 52, 26, 4);
-  g.fillStyle = '#5a3b22'; g.fillRect(19, 36, 6, 18);
-  g.fillStyle = '#74502f'; g.fillRect(19, 36, 2, 18);
-  const [dark, mid, light] = palette;
-  blob(g, 22, 24, 17, dark);
-  blob(g, 14, 28, 10, dark); blob(g, 30, 28, 10, dark);
-  blob(g, 20, 20, 13, mid); blob(g, 13, 25, 7, mid); blob(g, 28, 23, 9, mid);
-  blob(g, 17, 15, 6, light); blob(g, 26, 16, 4, light);
-  g.fillStyle = light;
-  for (let i = 0; i < 25; i++) g.fillRect(8 + Math.floor(r() * 26), 8 + Math.floor(r() * 24), 2, 1);
-  g.fillStyle = dark;
-  for (let i = 0; i < 25; i++) g.fillRect(8 + Math.floor(r() * 28), 14 + Math.floor(r() * 24), 2, 2);
-  return c;
-}
-
-function pine(seed) {
-  const c = canvas(40, 62), g = c.getContext('2d'), r = rng(seed);
-  g.fillStyle = 'rgba(20,40,10,0.28)'; g.fillRect(8, 56, 24, 4);
-  g.fillStyle = '#4e331d'; g.fillRect(18, 48, 4, 10);
-  const tiers = [[50, 17], [40, 14], [31, 11], [22, 8], [14, 5]];
-  for (const [base, half] of tiers) {
-    for (let y = 0; y < 14; y++) {
-      const w = Math.round((half * (y + 1)) / 14);
-      g.fillStyle = '#22503a'; g.fillRect(20 - w, base - 14 + y, w * 2, 1);
-      g.fillStyle = '#2f6a49'; g.fillRect(20 - w, base - 14 + y, w, 1);
+function conifer(seed, P, tall) {
+  const W = 30, H = tall ? 50 : 42;
+  const c = canvas(W, H), g = c.getContext('2d'), r = rng(seed);
+  const base = H - 3, cx = 15;
+  const body = canvas(W, H), b = body.getContext('2d');
+  b.fillStyle = TRUNK.m; b.fillRect(cx - 2, base - 6, 4, 6);
+  b.fillStyle = TRUNK.l; b.fillRect(cx - 2, base - 6, 1, 6);
+  const tiers = tall ? 4 : 3, top = 2, bottom = base - 5;
+  const th = (bottom - top) / tiers;
+  for (let t = 0; t < tiers; t++) {
+    const y0 = Math.round(top + t * th * 0.82), y1 = Math.round(top + (t + 1) * th + 1);
+    const maxHalf = 5 + (t + 1) * (tall ? 2.2 : 2.8);
+    for (let y = y0; y <= y1; y++) {
+      const k = (y - y0) / (y1 - y0);
+      const half = Math.round(2 + (maxHalf - 2) * Math.sqrt(k) - (k > 0.85 ? (k - 0.85) * 12 : 0));
+      b.fillStyle = P.m; b.fillRect(cx - half, y, half * 2 + 1, 1);
+      b.fillStyle = P.d; b.fillRect(cx + Math.ceil(half * 0.25), y, Math.floor(half * 0.75) + 1, 1);
+      b.fillStyle = P.l; b.fillRect(cx - half, y, Math.max(1, Math.round(half * 0.45)), 1);
+      if (k > 0.85) { b.fillStyle = P.d; b.fillRect(cx - half, y, half * 2 + 1, 1); }
     }
+    b.fillStyle = P.h;
+    for (let i = 0; i < 3; i++) b.fillRect(cx - 3 - Math.floor(r() * 4), y0 + 3 + Math.floor(r() * (y1 - y0 - 4)), 2, 1);
   }
-  g.fillStyle = '#4a8a5f';
-  for (let i = 0; i < 18; i++) g.fillRect(12 + Math.floor(r() * 9), 10 + Math.floor(r() * 36), 2, 1);
+  outline(body, P.o);
+  shadow(g, cx, base, 10);
+  g.drawImage(body, 0, 0);
   return c;
 }
 
-function birch(seed) {
-  const c = canvas(36, 56), g = c.getContext('2d'), r = rng(seed);
-  g.fillStyle = 'rgba(20,40,10,0.22)'; g.fillRect(8, 51, 20, 4);
-  g.fillStyle = '#ece7da'; g.fillRect(16, 26, 4, 27);
-  g.fillStyle = '#2b2b2b';
-  for (let y = 28; y < 52; y += 4) g.fillRect(16 + Math.floor(r() * 3), y, 2, 1);
-  blob(g, 18, 20, 13, '#4f8d34'); blob(g, 16, 17, 10, '#67a541'); blob(g, 14, 13, 4, '#8cc45c');
-  g.fillStyle = '#8cc45c';
-  for (let i = 0; i < 15; i++) g.fillRect(7 + Math.floor(r() * 22), 9 + Math.floor(r() * 20), 2, 1);
+function roundTree(seed, P) {
+  const W = 34, H = 44;
+  const c = canvas(W, H), g = c.getContext('2d'), r = rng(seed);
+  const base = H - 3, cx = 17;
+  const body = canvas(W, H), b = body.getContext('2d');
+  b.fillStyle = TRUNK.m; b.fillRect(cx - 2, base - 12, 5, 12);
+  b.fillStyle = TRUNK.l; b.fillRect(cx - 2, base - 12, 1, 12);
+  b.fillStyle = TRUNK.m; b.fillRect(cx - 4, base - 1, 9, 1);
+  blob(b, cx, 17, 13, 12, P.d);
+  blob(b, cx - 7, 22, 7, 6, P.d); blob(b, cx + 7, 22, 7, 6, P.d);
+  blob(b, cx - 1, 15, 11, 10, P.m);
+  blob(b, cx - 7, 20, 5, 4, P.m); blob(b, cx + 5, 20, 6, 4, P.m);
+  blob(b, cx - 4, 11, 6, 5, P.l); blob(b, cx + 4, 13, 3, 3, P.l);
+  blob(b, cx - 5, 9, 2, 2, P.h);
+  b.fillStyle = P.d;
+  for (let i = 0; i < 6; i++) b.fillRect(cx - 8 + Math.floor(r() * 16), 14 + Math.floor(r() * 10), 2, 1);
+  b.fillStyle = P.h;
+  for (let i = 0; i < 4; i++) b.fillRect(cx - 9 + Math.floor(r() * 12), 8 + Math.floor(r() * 8), 1, 1);
+  outline(body, P.o);
+  shadow(g, cx, base, 11);
+  g.drawImage(body, 0, 0);
   return c;
 }
 
+// Variants are weighted by repetition: mostly green pines and round trees, some fall colours.
 export function makeTrees() {
-  const green = ['#2f6b2a', '#3f8a35', '#5aa845'];
-  const deep = ['#295a25', '#36762f', '#4d9a3d'];
   return [
-    pine(11), pine(12), pine(13), pine(14),
-    maple(21, green), maple(22, deep), maple(23, green),
-    birch(31), birch(32),
+    conifer(11, LEAF.pine, true), conifer(12, LEAF.pine, false), conifer(13, LEAF.pine, true),
+    conifer(14, LEAF.green, false), roundTree(21, LEAF.green), roundTree(22, LEAF.green),
+    roundTree(23, LEAF.orange), conifer(15, LEAF.orange, false), roundTree(24, LEAF.yellow),
   ];
 }
 
 // ---- Decor --------------------------------------------------------------
 
 export function makeDecor() {
-  const flower = (colors, seed) => {
-    const c = canvas(10, 8), g = c.getContext('2d'), r = rng(seed);
-    for (let i = 0; i < 6; i++) {
-      const x = Math.floor(r() * 8), y = 1 + Math.floor(r() * 6);
-      g.fillStyle = '#4f8a35'; g.fillRect(x, y + 1, 1, 1);
-      g.fillStyle = colors[i % colors.length]; g.fillRect(x, y, 2, 1);
-    }
+  const tuft = (dark, light) => {
+    const c = canvas(9, 8), g = c.getContext('2d');
+    g.fillStyle = dark;
+    g.fillRect(2, 3, 1, 4); g.fillRect(4, 1, 1, 6); g.fillRect(6, 3, 1, 4); g.fillRect(3, 5, 3, 2);
+    g.fillStyle = light; g.fillRect(4, 1, 1, 2); g.fillRect(2, 3, 1, 1); g.fillRect(6, 3, 1, 1);
     return c;
   };
-  const rock = () => {
-    const c = canvas(10, 7), g = c.getContext('2d');
-    g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(1, 5, 9, 2);
-    blob(g, 5, 3, 3, '#8b8f8c'); g.fillStyle = '#b5b9b4'; g.fillRect(3, 1, 3, 1);
-    return c;
+  const flower = (petal, center) => {
+    const c = canvas(9, 9), g = c.getContext('2d');
+    g.fillStyle = '#4f8c3a'; g.fillRect(4, 5, 1, 3);
+    g.fillStyle = petal; g.fillRect(3, 2, 3, 3); g.fillRect(4, 1, 1, 5); g.fillRect(2, 3, 5, 1);
+    g.fillStyle = center; g.fillRect(4, 3, 1, 1);
+    return outline(c, '#3d5a2c');
   };
-  const bush = () => {
-    const c = canvas(14, 11), g = c.getContext('2d');
-    g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(2, 9, 11, 2);
-    blob(g, 7, 6, 5, '#3c7a30'); blob(g, 6, 5, 3, '#4f9a3c'); g.fillStyle = '#d9473f'; g.fillRect(4, 5, 1, 1); g.fillRect(9, 7, 1, 1);
-    return c;
+  const rock = (big) => {
+    const c = canvas(big ? 16 : 11, big ? 12 : 9), g = c.getContext('2d');
+    const cx = big ? 8 : 5.5, cy = big ? 6 : 5, rx = big ? 6 : 4, ry = big ? 4 : 3;
+    blob(g, cx, cy, rx, ry, '#9aa1a3'); blob(g, cx - 1, cy - 1, rx - 2, ry - 1, '#b9c0c0');
+    g.fillStyle = '#e1e5e3'; g.fillRect(Math.round(cx - rx / 2), cy - ry + 1, 2, 1);
+    g.fillStyle = '#7d8486'; g.fillRect(Math.round(cx), cy + ry - 1, rx, 1);
+    return outline(c, '#4b5354');
   };
-  const tuft = () => {
-    const c = canvas(7, 6), g = c.getContext('2d');
-    g.fillStyle = '#4f8a35';
-    g.fillRect(1, 2, 1, 4); g.fillRect(3, 0, 1, 6); g.fillRect(5, 2, 1, 4);
-    g.fillStyle = '#88c35a'; g.fillRect(3, 0, 1, 1);
-    return c;
+  const bush = (berries) => {
+    const c = canvas(18, 15), g = c.getContext('2d');
+    blob(g, 9, 8, 7, 5, '#3e7a3a'); blob(g, 8, 7, 6, 4, '#5c9e45'); blob(g, 6, 5, 3, 2, '#86c255');
+    if (berries) { g.fillStyle = '#e0484a'; g.fillRect(5, 8, 2, 2); g.fillRect(11, 6, 2, 2); g.fillRect(9, 10, 2, 2); }
+    return outline(c, '#2b4a2c');
+  };
+  const mushroom = () => {
+    const c = canvas(8, 8), g = c.getContext('2d');
+    g.fillStyle = '#f1e6cf'; g.fillRect(3, 4, 2, 3);
+    g.fillStyle = '#d9473f'; g.fillRect(1, 2, 6, 2); g.fillRect(2, 1, 4, 1);
+    g.fillStyle = '#fff'; g.fillRect(2, 2, 1, 1); g.fillRect(5, 1, 1, 1);
+    return outline(c, '#5a2a22');
   };
   return {
-    flowers: [flower(['#f4e04d', '#ffffff'], 41), flower(['#e86aa6', '#f4e04d'], 42), flower(['#8a7ce0', '#ffffff'], 43)],
-    rock: rock(), bush: bush(), tuft: tuft(),
+    grass: [tuft('#5f9a43', '#a8d870'), tuft('#5f9a43', '#a8d870'), tuft('#6aa64a', '#c0e486'),
+      flower('#ffffff', '#f2c94c'), flower('#f28fb0', '#ffffff'), flower('#f2c94c', '#e07b39'), flower('#a99ae8', '#ffffff'),
+      rock(false), rock(true), bush(false), bush(true)],
+    forest: [tuft('#3f7a34', '#7fbf5a'), mushroom(), rock(false), bush(false)],
   };
 }
 
 // ---- Farmer sprite (16x24 pixel art) -------------------------------------
 
 const PAL = {
-  k: '#2b1d14', h: '#e8c060', H: '#b88a30', n: '#6b4226', s: '#f2c29a', S: '#d39a72',
-  e: '#2b1d14', r: '#c8423a', R: '#8e2a26', b: '#3e5ea8', B: '#2c437a', o: '#5a3a22',
+  k: '#3b2a22', h: '#e8c060', H: '#b88a30', n: '#6b4226', s: '#f2c29a', S: '#d39a72',
+  e: '#2b1d14', r: '#e0605a', R: '#b04440', b: '#5b7fc4', B: '#41609e', o: '#5a3a22',
 };
 
 const HAT = ['....kkkkkkkk....', '...khhhhhhhhk...', '..khhhhhhhhhhk..', '.kHHHHHHHHHHHHk.', 'kHhhhhhhhhhhhhHk'];

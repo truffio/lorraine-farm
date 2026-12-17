@@ -5,7 +5,7 @@ import { hash2 } from './assets.js';
 export const CHUNK_M = 64;     // chunk size in metres
 const MASK_M = 2;              // mask resolution: metres per mask pixel
 const MARGIN = 150;            // mask margin around the town, metres
-const TREE_STEP = 4.5;         // forest tree grid spacing, metres
+const TREE_STEP = 4;           // forest tree grid spacing, metres
 
 function bboxOf(p, pad = 0) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
