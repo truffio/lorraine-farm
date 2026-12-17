@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f5226">
+<title>Lorraine Farm</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2f5226; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none;
+    font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; image-rendering: pixelated; touch-action: none; }
+  .panel { position: fixed; background: rgba(58, 38, 22, 0.82); color: #fbeccd; border: 2px solid #c79a5b;
+    border-radius: 10px; box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
+  #street { top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
+    padding: 8px 14px; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+  #minimap { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+    width: 150px; height: auto; padding: 3px; image-rendering: auto; }
+  #zoom { bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(12px + env(safe-area-inset-right));
+    display: flex; flex-direction: column; gap: 6px; background: none; border: 0; box-shadow: none; }
+  #zoom button { width: 52px; height: 52px; font-size: 28px; font-weight: 700; color: #fbeccd; cursor: pointer;
+    background: rgba(58, 38, 22, 0.85); border: 2px solid #c79a5b; border-radius: 10px; touch-action: manipulation; }
+  #help { bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    padding: 8px 14px; font-size: 14px; text-align: center; transition: opacity 1.5s; pointer-events: none; white-space: nowrap; }
+  #help.fade { opacity: 0; }
+  #attrib { position: fixed; bottom: 2px; left: 6px; font-size: 10px; color: rgba(255,255,255,0.75); pointer-events: none; }
+  #stick { position: fixed; display: none; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    background: rgba(255, 245, 220, 0.18); border: 2px solid rgba(255, 245, 220, 0.5); pointer-events: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(255, 245, 220, 0.7); transform: translate(-50%, -50%); }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #fbeccd; font-size: 22px; background: #2f5226; }
+  @media (max-width: 600px) { #minimap { width: 110px; } #help { font-size: 12px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="street" class="panel">Lorraine</div>
+<canvas id="minimap" class="panel"></canvas>
+<div id="zoom" class="panel"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div id="help" class="panel">Arrows / WASD to walk · Shift to run · +/− to zoom<br>iPad: drag to walk (push far to run), pinch to zoom</div>
+<div id="stick"><div id="knob"></div></div>
+<div id="attrib">Map data © OpenStreetMap contributors (ODbL)</div>
+<div id="loading">Preparing the farm…</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
