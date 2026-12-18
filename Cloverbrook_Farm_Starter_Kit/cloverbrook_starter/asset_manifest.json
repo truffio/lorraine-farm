@@ -1,0 +1,849 @@
+{
+  "version": 1,
+  "tileSizeWorldPx": 64,
+  "imageFormat": "PNG RGBA (source sprites); PNG RGB (terrain)",
+  "assets": {
+    "farmhouse": {
+      "path": "assets/sprites/farmhouse.png",
+      "category": "world",
+      "width": 309,
+      "height": 329,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        5,
+        84,
+        309,
+        329
+      ],
+      "suggestedWorldWidth": 205
+    },
+    "chicken_coop": {
+      "path": "assets/sprites/chicken_coop.png",
+      "category": "world",
+      "width": 268,
+      "height": 298,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        336,
+        113,
+        268,
+        298
+      ],
+      "suggestedWorldWidth": 144
+    },
+    "cow_barn": {
+      "path": "assets/sprites/cow_barn.png",
+      "category": "world",
+      "width": 302,
+      "height": 309,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        623,
+        93,
+        302,
+        309
+      ],
+      "suggestedWorldWidth": 218
+    },
+    "horse_stable": {
+      "path": "assets/sprites/horse_stable.png",
+      "category": "world",
+      "width": 321,
+      "height": 280,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        932,
+        126,
+        321,
+        280
+      ],
+      "suggestedWorldWidth": 224
+    },
+    "dairy": {
+      "path": "assets/sprites/dairy.png",
+      "category": "world",
+      "width": 312,
+      "height": 311,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        2,
+        495,
+        312,
+        311
+      ],
+      "suggestedWorldWidth": 192
+    },
+    "ice_cream_stand": {
+      "path": "assets/sprites/ice_cream_stand.png",
+      "category": "world",
+      "width": 285,
+      "height": 326,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        319,
+        484,
+        285,
+        326
+      ],
+      "suggestedWorldWidth": 134
+    },
+    "farm_shop": {
+      "path": "assets/sprites/farm_shop.png",
+      "category": "world",
+      "width": 312,
+      "height": 321,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        620,
+        486,
+        312,
+        321
+      ],
+      "suggestedWorldWidth": 186
+    },
+    "riding_arena": {
+      "path": "assets/sprites/riding_arena.png",
+      "category": "world",
+      "width": 316,
+      "height": 277,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        937,
+        524,
+        316,
+        277
+      ],
+      "suggestedWorldWidth": 256
+    },
+    "apple_tree": {
+      "path": "assets/sprites/apple_tree.png",
+      "category": "world",
+      "width": 295,
+      "height": 323,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        11,
+        872,
+        295,
+        323
+      ],
+      "suggestedWorldWidth": 102
+    },
+    "wood_fence": {
+      "path": "assets/sprites/wood_fence.png",
+      "category": "world",
+      "width": 294,
+      "height": 219,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        321,
+        945,
+        294,
+        219
+      ],
+      "suggestedWorldWidth": 64
+    },
+    "water_trough": {
+      "path": "assets/sprites/water_trough.png",
+      "category": "world",
+      "width": 292,
+      "height": 168,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        631,
+        980,
+        292,
+        168
+      ],
+      "suggestedWorldWidth": 77
+    },
+    "hay_rack": {
+      "path": "assets/sprites/hay_rack.png",
+      "category": "world",
+      "width": 301,
+      "height": 253,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "buildings",
+      "sourceRect": [
+        941,
+        913,
+        301,
+        253
+      ],
+      "suggestedWorldWidth": 77
+    },
+    "horse": {
+      "path": "assets/sprites/horse.png",
+      "category": "world",
+      "width": 304,
+      "height": 277,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        34,
+        54,
+        304,
+        277
+      ],
+      "suggestedWorldWidth": 90
+    },
+    "cow": {
+      "path": "assets/sprites/cow.png",
+      "category": "world",
+      "width": 322,
+      "height": 252,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        383,
+        74,
+        322,
+        252
+      ],
+      "suggestedWorldWidth": 90
+    },
+    "hen_white": {
+      "path": "assets/sprites/hen_white.png",
+      "category": "world",
+      "width": 208,
+      "height": 231,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        794,
+        93,
+        208,
+        231
+      ],
+      "suggestedWorldWidth": 42
+    },
+    "hen_brown": {
+      "path": "assets/sprites/hen_brown.png",
+      "category": "world",
+      "width": 218,
+      "height": 237,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        1153,
+        89,
+        218,
+        237
+      ],
+      "suggestedWorldWidth": 42
+    },
+    "hay_seedling": {
+      "path": "assets/sprites/hay_seedling.png",
+      "category": "world",
+      "width": 256,
+      "height": 193,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        51,
+        458,
+        256,
+        193
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "hay_growing": {
+      "path": "assets/sprites/hay_growing.png",
+      "category": "world",
+      "width": 254,
+      "height": 243,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        413,
+        408,
+        254,
+        243
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "hay_ready": {
+      "path": "assets/sprites/hay_ready.png",
+      "category": "world",
+      "width": 284,
+      "height": 258,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        764,
+        393,
+        284,
+        258
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "strawberry_ready": {
+      "path": "assets/sprites/strawberry_ready.png",
+      "category": "world",
+      "width": 263,
+      "height": 244,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        1135,
+        407,
+        263,
+        244
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "hay": {
+      "path": "assets/sprites/hay.png",
+      "category": "ui",
+      "width": 304,
+      "height": 227,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        30,
+        804,
+        304,
+        227
+      ],
+      "suggestedUiWidth": 64
+    },
+    "egg": {
+      "path": "assets/sprites/egg.png",
+      "category": "ui",
+      "width": 267,
+      "height": 273,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        404,
+        766,
+        267,
+        273
+      ],
+      "suggestedUiWidth": 64
+    },
+    "milk": {
+      "path": "assets/sprites/milk.png",
+      "category": "ui",
+      "width": 163,
+      "height": 309,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        824,
+        744,
+        163,
+        309
+      ],
+      "suggestedUiWidth": 64
+    },
+    "cheese": {
+      "path": "assets/sprites/cheese.png",
+      "category": "ui",
+      "width": 259,
+      "height": 230,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "animals_crops_products",
+      "sourceRect": [
+        1127,
+        795,
+        259,
+        230
+      ],
+      "suggestedUiWidth": 64
+    },
+    "ice_cream": {
+      "path": "assets/sprites/ice_cream.png",
+      "category": "ui",
+      "width": 259,
+      "height": 410,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        84,
+        16,
+        259,
+        410
+      ],
+      "suggestedUiWidth": 64
+    },
+    "strawberry": {
+      "path": "assets/sprites/strawberry.png",
+      "category": "ui",
+      "width": 303,
+      "height": 352,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        478,
+        51,
+        303,
+        352
+      ],
+      "suggestedUiWidth": 64
+    },
+    "grain": {
+      "path": "assets/sprites/grain.png",
+      "category": "ui",
+      "width": 383,
+      "height": 369,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        849,
+        34,
+        383,
+        369
+      ],
+      "suggestedUiWidth": 64
+    },
+    "coin": {
+      "path": "assets/sprites/coin.png",
+      "category": "ui",
+      "width": 337,
+      "height": 346,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        34,
+        462,
+        337,
+        346
+      ],
+      "suggestedUiWidth": 64
+    },
+    "grooming_brush": {
+      "path": "assets/sprites/grooming_brush.png",
+      "category": "ui",
+      "width": 394,
+      "height": 319,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        426,
+        471,
+        394,
+        319
+      ],
+      "suggestedUiWidth": 64
+    },
+    "horseshoe": {
+      "path": "assets/sprites/horseshoe.png",
+      "category": "ui",
+      "width": 354,
+      "height": 349,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        872,
+        462,
+        354,
+        349
+      ],
+      "suggestedUiWidth": 64
+    },
+    "bubble_ready": {
+      "path": "assets/sprites/bubble_ready.png",
+      "category": "ui",
+      "width": 381,
+      "height": 326,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        17,
+        889,
+        381,
+        326
+      ],
+      "suggestedUiWidth": 64
+    },
+    "bubble_timer": {
+      "path": "assets/sprites/bubble_timer.png",
+      "category": "ui",
+      "width": 386,
+      "height": 327,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        432,
+        888,
+        386,
+        327
+      ],
+      "suggestedUiWidth": 64
+    },
+    "bubble_hay": {
+      "path": "assets/sprites/bubble_hay.png",
+      "category": "ui",
+      "width": 386,
+      "height": 327,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "items_notifications",
+      "sourceRect": [
+        850,
+        888,
+        386,
+        327
+      ],
+      "suggestedUiWidth": 64
+    },
+    "soil_empty": {
+      "path": "assets/sprites/soil_empty.png",
+      "category": "world",
+      "width": 344,
+      "height": 321,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        43,
+        24,
+        344,
+        321
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "strawberry_seedling": {
+      "path": "assets/sprites/strawberry_seedling.png",
+      "category": "world",
+      "width": 344,
+      "height": 321,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        482,
+        24,
+        344,
+        321
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "strawberry_growing": {
+      "path": "assets/sprites/strawberry_growing.png",
+      "category": "world",
+      "width": 345,
+      "height": 320,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        923,
+        25,
+        345,
+        320
+      ],
+      "suggestedWorldWidth": 61
+    },
+    "hay_seed": {
+      "path": "assets/sprites/hay_seed.png",
+      "category": "ui",
+      "width": 297,
+      "height": 313,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        61,
+        419,
+        297,
+        313
+      ],
+      "suggestedUiWidth": 64
+    },
+    "strawberry_seed": {
+      "path": "assets/sprites/strawberry_seed.png",
+      "category": "ui",
+      "width": 296,
+      "height": 307,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        500,
+        421,
+        296,
+        307
+      ],
+      "suggestedUiWidth": 64
+    },
+    "water": {
+      "path": "assets/sprites/water.png",
+      "category": "ui",
+      "width": 208,
+      "height": 280,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        991,
+        435,
+        208,
+        280
+      ],
+      "suggestedUiWidth": 64
+    },
+    "roadside_board": {
+      "path": "assets/sprites/roadside_board.png",
+      "category": "world",
+      "width": 357,
+      "height": 387,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        35,
+        787,
+        357,
+        387
+      ],
+      "suggestedWorldWidth": 64
+    },
+    "storage_shed": {
+      "path": "assets/sprites/storage_shed.png",
+      "category": "world",
+      "width": 451,
+      "height": 363,
+      "anchor": [
+        0.5,
+        1.0
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        429,
+        808,
+        451,
+        363
+      ],
+      "suggestedWorldWidth": 134
+    },
+    "produce_basket": {
+      "path": "assets/sprites/produce_basket.png",
+      "category": "ui",
+      "width": 355,
+      "height": 387,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "atlas": "extra",
+      "sourceRect": [
+        921,
+        788,
+        355,
+        387
+      ],
+      "suggestedUiWidth": 64
+    },
+    "grass_tile": {
+      "path": "assets/terrain/grass_tile.png",
+      "category": "terrain",
+      "width": 128,
+      "height": 128,
+      "anchor": [
+        0,
+        0
+      ],
+      "suggestedWorldWidth": 64,
+      "repeatable": true
+    },
+    "pasture_tile": {
+      "path": "assets/terrain/pasture_tile.png",
+      "category": "terrain",
+      "width": 128,
+      "height": 128,
+      "anchor": [
+        0,
+        0
+      ],
+      "suggestedWorldWidth": 64,
+      "repeatable": true
+    },
+    "dirt_path_tile": {
+      "path": "assets/terrain/dirt_path_tile.png",
+      "category": "terrain",
+      "width": 128,
+      "height": 128,
+      "anchor": [
+        0,
+        0
+      ],
+      "suggestedWorldWidth": 64,
+      "repeatable": true
+    },
+    "sand_tile": {
+      "path": "assets/terrain/sand_tile.png",
+      "category": "terrain",
+      "width": 128,
+      "height": 128,
+      "anchor": [
+        0,
+        0
+      ],
+      "suggestedWorldWidth": 64,
+      "repeatable": true
+    },
+    "water_tile": {
+      "path": "assets/terrain/water_tile.png",
+      "category": "terrain",
+      "width": 128,
+      "height": 128,
+      "anchor": [
+        0,
+        0
+      ],
+      "suggestedWorldWidth": 64,
+      "repeatable": true
+    }
+  },
+  "sourceAtlases": [
+    {
+      "id": "buildings",
+      "path": "assets/source/buildings.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "id": "animals_crops_products",
+      "path": "assets/source/animals_crops_products.png",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": "items_notifications",
+      "path": "assets/source/items_notifications.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "id": "extra",
+      "path": "assets/source/extra.png",
+      "width": 1313,
+      "height": 1198
+    }
+  ]
+}

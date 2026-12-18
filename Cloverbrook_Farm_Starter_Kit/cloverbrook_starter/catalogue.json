@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "balanceStatus": "prototype; tune after playtesting",
+  "profileDefaults": {
+    "coins": 100,
+    "storageCapacity": 40,
+    "inventory": {
+      "hay": 6,
+      "grain": 4,
+      "hay_seed": 2
+    },
+    "buildings": [
+      "farmhouse",
+      "chicken_coop",
+      "water_trough",
+      "roadside_board"
+    ],
+    "plots": [
+      {
+        "crop": null,
+        "state": "empty"
+      }
+    ],
+    "animals": [
+      {
+        "type": "hen",
+        "sprite": "hen_white"
+      },
+      {
+        "type": "hen",
+        "sprite": "hen_brown"
+      }
+    ],
+    "starterReadyOutput": {
+      "source": "chicken_coop",
+      "item": "egg",
+      "quantity": 2
+    }
+  },
+  "items": {
+    "hay_seed": {
+      "label": "Hay seeds",
+      "sprite": "hay_seed",
+      "buy": 2
+    },
+    "strawberry_seed": {
+      "label": "Strawberry seeds",
+      "sprite": "strawberry_seed",
+      "buy": 3
+    },
+    "grain": {
+      "label": "Grain",
+      "sprite": "grain",
+      "buy": 1
+    },
+    "hay": {
+      "label": "Hay",
+      "sprite": "hay",
+      "buy": 2,
+      "sell": 1
+    },
+    "egg": {
+      "label": "Egg",
+      "sprite": "egg",
+      "sell": 3
+    },
+    "milk": {
+      "label": "Milk",
+      "sprite": "milk",
+      "sell": 4
+    },
+    "strawberry": {
+      "label": "Strawberry",
+      "sprite": "strawberry",
+      "sell": 2
+    },
+    "cheese": {
+      "label": "Cheese",
+      "sprite": "cheese",
+      "sell": 10
+    },
+    "ice_cream": {
+      "label": "Strawberry ice cream",
+      "sprite": "ice_cream",
+      "sell": 6
+    }
+  },
+  "crops": {
+    "hay": {
+      "seed": "hay_seed",
+      "durationSeconds": 45,
+      "output": {
+        "hay": 4
+      },
+      "sprites": [
+        "soil_empty",
+        "hay_seedling",
+        "hay_growing",
+        "hay_ready"
+      ]
+    },
+    "strawberry": {
+      "seed": "strawberry_seed",
+      "durationSeconds": 90,
+      "output": {
+        "strawberry": 3
+      },
+      "sprites": [
+        "soil_empty",
+        "strawberry_seedling",
+        "strawberry_growing",
+        "strawberry_ready"
+      ]
+    }
+  },
+  "animals": {
+    "hen": {
+      "label": "Hen",
+      "housing": "chicken_coop",
+      "price": 10,
+      "feed": {
+        "grain": 1
+      },
+      "waterRequired": true,
+      "durationSeconds": 30,
+      "output": {
+        "egg": 1
+      },
+      "sprites": [
+        "hen_white",
+        "hen_brown"
+      ]
+    },
+    "cow": {
+      "label": "Cow",
+      "housing": "cow_barn",
+      "price": 25,
+      "feed": {
+        "hay": 1
+      },
+      "waterRequired": true,
+      "durationSeconds": 60,
+      "output": {
+        "milk": 2
+      },
+      "sprites": [
+        "cow"
+      ],
+      "unlock": "first_harvest"
+    },
+    "horse": {
+      "label": "Horse",
+      "housing": "horse_stable",
+      "price": 45,
+      "feed": {
+        "hay": 1
+      },
+      "waterRequired": true,
+      "restSeconds": 30,
+      "sprites": [
+        "horse"
+      ],
+      "groomingDueAfterLessons": 2,
+      "hoofCareDueAfterLessons": 5,
+      "exerciseSeconds": 30,
+      "farrierSeconds": 45,
+      "unlock": "healthy_herd"
+    }
+  },
+  "buildings": {
+    "farmhouse": {
+      "label": "Farmhouse",
+      "sprite": "farmhouse"
+    },
+    "chicken_coop": {
+      "label": "Chicken coop",
+      "sprite": "chicken_coop",
+      "animalCapacity": 4
+    },
+    "cow_barn": {
+      "label": "Cow barn",
+      "sprite": "cow_barn",
+      "price": 30,
+      "animalCapacity": 2,
+      "unlock": "first_harvest"
+    },
+    "horse_stable": {
+      "label": "Horse stable",
+      "sprite": "horse_stable",
+      "price": 45,
+      "animalCapacity": 2,
+      "unlock": "healthy_herd"
+    },
+    "hay_plot": {
+      "label": "Hay plot",
+      "sprite": "soil_empty",
+      "price": 15,
+      "unlock": "first_harvest"
+    },
+    "strawberry_plot": {
+      "label": "Strawberry plot",
+      "sprite": "soil_empty",
+      "price": 15,
+      "unlock": "sweet_treats"
+    },
+    "dairy": {
+      "label": "Dairy",
+      "sprite": "dairy",
+      "price": 35,
+      "jobSlots": 1,
+      "unlock": "fresh_dairy"
+    },
+    "riding_arena": {
+      "label": "Riding arena",
+      "sprite": "riding_arena",
+      "price": 35,
+      "jobSlots": 1,
+      "unlock": "riding_school"
+    },
+    "ice_cream_stand": {
+      "label": "Ice cream stand",
+      "sprite": "ice_cream_stand",
+      "price": 25,
+      "unlock": "sweet_treats"
+    },
+    "farm_shop": {
+      "label": "Farm shop",
+      "sprite": "farm_shop",
+      "price": 45,
+      "unlock": "farm_destination"
+    },
+    "water_trough": {
+      "label": "Water trough",
+      "sprite": "water_trough"
+    },
+    "roadside_board": {
+      "label": "Roadside order board",
+      "sprite": "roadside_board"
+    },
+    "storage_upgrade": {
+      "label": "Storage upgrade",
+      "sprite": "storage_shed",
+      "price": 20,
+      "additionalCapacity": 20
+    }
+  },
+  "recipes": {
+    "cheese": {
+      "facility": "dairy",
+      "inputs": {
+        "milk": 2
+      },
+      "outputs": {
+        "cheese": 1
+      },
+      "durationSeconds": 45,
+      "unlock": "fresh_dairy"
+    },
+    "ice_cream": {
+      "facility": "dairy",
+      "inputs": {
+        "milk": 2,
+        "strawberry": 1
+      },
+      "outputs": {
+        "ice_cream": 2
+      },
+      "durationSeconds": 60,
+      "unlock": "sweet_treats"
+    }
+  },
+  "services": {
+    "riding_lesson": {
+      "facility": "riding_arena",
+      "animal": "horse",
+      "durationSeconds": 60,
+      "rewardCoins": 12,
+      "maxConcurrent": 1
+    },
+    "ice_cream_sale": {
+      "facility": "ice_cream_stand",
+      "inputs": {
+        "ice_cream": 1
+      },
+      "rewardCoins": 6
+    }
+  },
+  "milestones": [
+    {
+      "id": "first_harvest",
+      "requirements": {
+        "hayHarvests": 1,
+        "eggSales": 1
+      }
+    },
+    {
+      "id": "healthy_herd",
+      "requirements": {
+        "milkCollections": 3,
+        "careActions": 5
+      }
+    },
+    {
+      "id": "riding_school",
+      "requirements": {
+        "horseCareActions": 3,
+        "sales": 5
+      }
+    },
+    {
+      "id": "fresh_dairy",
+      "requirements": {
+        "milkUnitsCollected": 8
+      }
+    },
+    {
+      "id": "sweet_treats",
+      "requirements": {
+        "cheeseBatches": 3
+      }
+    },
+    {
+      "id": "farm_destination",
+      "requirements": {
+        "ridingLessons": 5,
+        "processedProductSales": 5
+      }
+    }
+  ],
+  "visitorRequestLimit": 3,
+  "offlinePolicy": {
+    "completeStartedJobs": true,
+    "autoStartNewJobs": false,
+    "spoilage": false,
+    "visitorExpiry": false,
+    "accumulateCareBacklog": false
+  }
+}

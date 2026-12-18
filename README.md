@@ -3,7 +3,12 @@
 A browser farming game set on the real street map of **Lorraine, Québec**.
 Streets from OpenStreetMap become dirt paths, every house becomes a fenced lot of
 tall grass ready to harvest, the rest of town is open pasture, and the town is
-surrounded by forest.
+surrounded by forest. Autoroute 640 is now a river (with wooden bridges), the
+Rivière des Mille Îles runs along the south edge, and in-town woods are open groves.
+
+A few lots hold farm buildings, crop fields and apple orchards from the
+Cloverbrook Farm Starter Kit, with cows, horses and hens; deer, foxes, rabbits
+and ducks roam wild and run from the farmer.
 
 **Play:** https://truffio.github.io/lorraine-farm/ (works on iPad too)
 
@@ -30,4 +35,6 @@ Map data © OpenStreetMap contributors, available under the ODbL.
 - `src/chunks.js`: renders pixel-art chunks (class map, then palette and 1px outlines), with 3 zoom levels of detail
 - `src/assets.js`: all art drawn in code, in a soft 16x16 style inspired by Cozy Lands (trees, decor, farmer)
 - `src/input.js`: keyboard, virtual joystick and pinch zoom
-- `src/main.js`: game loop, camera, minimap, HUD
+- `src/kit.js`: loads the Cloverbrook kit sprites (`Cloverbrook_Farm_Starter_Kit/`) from its manifest
+- `src/animals.js`: wild (pixel) and farm (kit) animals, wandering and fleeing
+- `src/main.js`: game loop, camera, y-sorted sprites, minimap, HUD

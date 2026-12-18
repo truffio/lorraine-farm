@@ -1,14 +1,19 @@
 import { makeTrees, makeDecor, makeFarmer } from './assets.js';
 import { World } from './world.js';
 import { ChunkRenderer, PXM, CHUNK_PX } from './chunks.js';
+import { CHUNK_M } from './world.js';
 import { Input } from './input.js';
+import { loadKit, pick } from './kit.js';
+import { makeWildSprites, spawnAnimals, updateAnimals } from './animals.js';
 
-const WALK = 9, RUN = 17, PATH_BONUS = 1.2; // metres per second
+const WALK = 27, RUN = 51, PATH_BONUS = 1.2; // metres per second
 const $ = (id) => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
 
-const data = await (await fetch('data/lorraine.json')).json();
-const world = new World(data);
+const [data, kit] = await Promise.all([fetch('data/lorraine.json').then((r) => r.json()), loadKit()]);
+const world = new World(data, kit);
+const wild = makeWildSprites();
+const animals = spawnAnimals(world);
 const trees = makeTrees();
 const chunks = new ChunkRenderer(world, trees, makeDecor());
 const farmer = makeFarmer();
@@ -46,6 +51,10 @@ const miniBase = document.createElement('canvas');
   g.fillStyle = '#96c85a'; g.fill('evenodd');
   g.fillStyle = '#b4d36b';
   for (const l of world.lots) { g.beginPath(); g.moveTo(l.p[0], l.p[1]); for (let i = 2; i < l.p.length; i += 2) g.lineTo(l.p[i], l.p[i + 1]); g.fill(); }
+  g.strokeStyle = '#7fcbd4'; g.lineCap = 'round';
+  for (const r of world.streams) { g.lineWidth = Math.max(r.w, 4); g.beginPath(); g.moveTo(r.p[0], r.p[1]); for (let i = 2; i < r.p.length; i += 2) g.lineTo(r.p[i], r.p[i + 1]); g.stroke(); }
+  g.fillStyle = '#7fcbd4';
+  for (const w of world.water) { g.beginPath(); g.moveTo(w.p[0], w.p[1]); for (let i = 2; i < w.p.length; i += 2) g.lineTo(w.p[i], w.p[i + 1]); g.fill(); }
   g.strokeStyle = '#e5ab72'; g.lineCap = 'round';
   for (const r of world.roads) { g.lineWidth = Math.max(r.w, 7); g.beginPath(); g.moveTo(r.p[0], r.p[1]); for (let i = 2; i < r.p.length; i += 2) g.lineTo(r.p[i], r.p[i + 1]); g.stroke(); }
   miniBase.toMini = (x, y) => [(x - bx0 + pad) * s, (y - by0 + pad) * s];
@@ -63,6 +72,7 @@ function update(dt) {
   const z = input.takeZoom();
   if (z) zoom = Math.max(0.15, Math.min(5, zoom * Math.exp(z)));
 
+  updateAnimals(animals, world, player, dt);
   const { x, y, run } = input.read();
   player.moving = !!(x || y);
   if (!player.moving) { player.anim = 0; return; }
@@ -73,7 +83,7 @@ function update(dt) {
   // axis-separated collision so the farmer slides along edges
   if (world.walkable(nx, player.y)) player.x = nx;
   if (world.walkable(player.x, ny)) player.y = ny;
-  player.anim += dt * speed * 0.9;
+  player.anim += dt * (run ? 16 : 11);
 }
 
 // ---- render ------------------------------------------------------------------
@@ -92,6 +102,16 @@ function drawChunk(c, L, cx, cy, camX, camY, scale, sub) {
   const x = Math.round((wx - camX) * scale), y = Math.round((wy - camY) * scale);
   const x2 = Math.round((wx + ws - camX) * scale), y2 = Math.round((wy + ws - camY) * scale);
   ctx.drawImage(c, sx, sy, sw, sh, x, y, x2 - x, y2 - y);
+}
+
+// Forest trees are baked into the ground chunks; redraw the ones standing in front of a sprite.
+function drawTreesInFront(x, y, h, camX, camY, scale) {
+  ctx.imageSmoothingEnabled = false;
+  for (const t of world.treesIn(x - 6, y + 0.01, x + 6, y - h + 9)) {
+    const img = trees[t.v];
+    const tx = Math.round((t.x * PXM - Math.round(img.width / 2) - camX) * scale), ty = Math.round((t.y * PXM - (img.height - 2) - camY) * scale);
+    ctx.drawImage(img, tx, ty, Math.round(img.width * scale), Math.round(img.height * scale));
+  }
 }
 
 function render() {
@@ -123,23 +143,58 @@ function render() {
     }
   }
 
-  // farmer (1 sprite pixel = 1 art pixel)
-  const frames = farmer[player.dir];
-  const f = player.moving ? frames[Math.floor(player.anim / 1.6) % 4] : frames[0];
-  const S = scale;
-  const px = (player.x * PXM - camX) * scale, py = (player.y * PXM - camY) * scale;
-  ctx.fillStyle = 'rgba(38,70,30,0.35)';
-  ctx.fillRect(Math.round(px - 5 * S), Math.round(py - S), Math.round(10 * S), Math.round(2 * S));
-  ctx.fillRect(Math.round(px - 4 * S), Math.round(py - 2 * S), Math.round(8 * S), Math.round(4 * S));
-  ctx.drawImage(f, Math.round(px - 8 * S), Math.round(py - 23 * S), Math.round(16 * S), Math.round(24 * S));
-
-  // trees in front of the farmer get redrawn on top
-  const spriteTop = player.y - 23 / PXM;
-  for (const t of world.treesIn(player.x - 6, player.y + 0.01, player.x + 6, spriteTop + 9)) {
-    const img = trees[t.v];
-    const tx = Math.round((t.x * PXM - Math.round(img.width / 2) - camX) * scale), ty = Math.round((t.y * PXM - (img.height - 2) - camY) * scale);
-    ctx.drawImage(img, tx, ty, Math.round(img.width * scale), Math.round(img.height * scale));
+  // y-sorted objects: kit buildings/crops/trees, animals and the farmer
+  const vx0 = camX / PXM, vy0 = camY / PXM, vx1 = vx0 + W / scale / PXM, vy1 = vy0 + H / scale / PXM;
+  const items = [], seen = new Set();
+  const showCrops = scale >= 0.4;
+  for (let cy = Math.floor(vy0 / CHUNK_M); cy <= Math.floor((vy1 + 12) / CHUNK_M); cy++)
+    for (let cx = Math.floor((vx0 - 8) / CHUNK_M); cx <= Math.floor((vx1 + 8) / CHUNK_M); cx++) {
+      const cell = world.cell(cx, cy);
+      if (!cell) continue;
+      for (const p of cell.props) {
+        if (seen.has(p) || (p.crop && !showCrops)) continue;
+        seen.add(p);
+        if (p.bb[2] < vx0 || p.bb[0] > vx1 || p.bb[3] < vy0 || p.bb[1] > vy1) continue;
+        items.push({ y: p.y, p });
+      }
+    }
+  for (const an of animals) if (an.x > vx0 - 5 && an.x < vx1 + 5 && an.y > vy0 - 2 && an.y < vy1 + 6) items.push({ y: an.y, a: an });
+  items.push({ y: player.y, me: true });
+  items.sort((a, b) => a.y - b.y);
+  const toScreen = (x, y) => [(x * PXM - camX) * scale, (y * PXM - camY) * scale];
+  for (const it of items) {
+    if (it.p) {
+      const k = kit[it.p.id], sw = k.wm * PXM * scale, sh = k.hm * PXM * scale;
+      const [sx, sy] = toScreen(it.p.x, it.p.y);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(pick(k, sw), sx - sw / 2, sy - sh, sw, sh);
+    } else if (it.a) {
+      const an = it.a, [sx, sy] = toScreen(an.x, an.y);
+      if (kit[an.kind]) {
+        const k = kit[an.kind], sw = k.wm * PXM * scale, sh = k.hm * PXM * scale;
+        ctx.imageSmoothingEnabled = true;
+        const bob = (an.vx || an.vy) && Math.floor(an.anim) % 2 ? -1.5 * scale : 0;
+        ctx.save(); ctx.translate(sx, sy + bob); if (an.dir === 'left') ctx.scale(-1, 1);
+        ctx.drawImage(pick(k, sw), -sw / 2, -sh, sw, sh); ctx.restore();
+      } else {
+        const fr = wild[an.kind][an.dir][(an.vx || an.vy) ? Math.floor(an.anim) % 2 : 0];
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(fr, Math.round(sx - (fr.width / 2) * scale), Math.round(sy - (fr.height - 1) * scale), Math.round(fr.width * scale), Math.round(fr.height * scale));
+        drawTreesInFront(an.x, an.y, fr.height / PXM, camX, camY, scale);
+      }
+    } else {
+      ctx.imageSmoothingEnabled = false;
+      const frames = farmer[player.dir];
+      const f = player.moving ? frames[Math.floor(player.anim / 1.6) % 4] : frames[0];
+      const S = scale, [px, py] = toScreen(player.x, player.y);
+      ctx.fillStyle = 'rgba(38,70,30,0.35)';
+      ctx.fillRect(Math.round(px - 5 * S), Math.round(py - S), Math.round(10 * S), Math.round(2 * S));
+      ctx.fillRect(Math.round(px - 4 * S), Math.round(py - 2 * S), Math.round(8 * S), Math.round(4 * S));
+      ctx.drawImage(f, Math.round(px - 8 * S), Math.round(py - 23 * S), Math.round(16 * S), Math.round(24 * S));
+      drawTreesInFront(player.x, player.y, 23 / PXM, camX, camY, scale);
+    }
   }
+  ctx.imageSmoothingEnabled = false;
 
   drawMinimap();
 }
@@ -153,6 +208,7 @@ setInterval(() => {
 }, 250);
 
 $('loading').remove();
+window.__game = { player, world, animals }; // handy for debugging in the console
 setTimeout(() => $('help').classList.add('fade'), 7000);
 
 let last = performance.now();

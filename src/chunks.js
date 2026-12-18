@@ -9,8 +9,10 @@ export const PXM = 6;                    // art pixels per metre at full detail
 export const CHUNK_PX = CHUNK_M * PXM;   // 384
 const PAD = 3;
 const MAX_CACHE = 140;
-const FOREST = 0, GRASS = 1, LOT = 2, WATER = 3, PATH = 4;
-const CLASS_RGB = [[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255]];
+const FOREST = 0, GRASS = 1, LOT = 2, WATER = 3, PATH = 4, SOIL = 5;
+const CLASS_RGB = [[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255], [255, 0, 255]];
+const SOIL_C = ['#b9784a', '#9c5f39', '#cf9466', '#7e4a2c'].map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+const PLANK = [[176, 122, 72], [138, 90, 52], [201, 149, 96]];
 
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const P = Object.fromEntries(Object.entries(PAL_T).map(([k, v]) => [k, Array.isArray(v) ? v.map(hex) : hex(v)]));
@@ -71,21 +73,20 @@ export class ChunkRenderer {
     g.setTransform(ppm, 0, 0, ppm, PAD - x0 * ppm, PAD - y0 * ppm);
     g.beginPath(); for (const r of W.boundary) tracePath(g, r, true);
     g.fillStyle = '#f00'; g.fill('evenodd');
-    g.fillStyle = '#000';
-    for (const w of F.woods) { g.beginPath(); tracePath(g, w.p, true); g.fill(); }
     g.fillStyle = '#0f0';
     for (const l of F.lots) { g.beginPath(); tracePath(g, l.p, true); g.fill(); }
+    g.fillStyle = '#f0f';
+    for (const l of F.lots) if (l.kind === 'field') { g.beginPath(); tracePath(g, l.p, true); g.fill(); }
     g.fillStyle = '#00f'; g.strokeStyle = '#00f'; g.lineCap = 'round'; g.lineJoin = 'round';
     for (const w of F.water) { g.beginPath(); tracePath(g, w.p, true); g.fill(); }
-    g.lineWidth = 2.6;
-    for (const s of F.streams) { g.beginPath(); tracePath(g, s.p); g.stroke(); }
+    for (const s of F.streams) { g.lineWidth = s.w; g.beginPath(); tracePath(g, s.p); g.stroke(); }
     g.strokeStyle = '#fff';
     for (const r of F.roads) { g.lineWidth = r.w; g.beginPath(); tracePath(g, r.p); g.stroke(); }
     const src = g.getImageData(0, 0, S, S).data, cls = this.classes;
     for (let i = 0, p = 0; p < cls.length; i += 4, p++) {
       const r = src[i], gg = src[i + 1], b = src[i + 2];
       let best = 0, bd = Infinity;
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 6; k++) {
         const c = CLASS_RGB[k], d = (r - c[0]) ** 2 + (gg - c[1]) ** 2 + (b - c[2]) ** 2;
         if (d < bd) { bd = d; best = k; }
       }
@@ -106,13 +107,20 @@ export class ChunkRenderer {
         const u = at(x, y - 1), dn = at(x, y + 1), l = at(x - 1, y), r = at(x + 1, y);
         const h = hash2(gx, gy, L);
         let col;
-        if (c === PATH) {
+        if (c === PATH && (W.sample((gx + 0.5) / ppm, (gy + 0.5) / ppm) & 4)) {
+          // wooden bridge over water: planks across, dark rails on the sides
+          if (u !== PATH || dn !== PATH || l !== PATH || r !== PATH) col = P.pathEdge;
+          else col = (gy >> L) % 4 === 0 ? PLANK[1] : h < 0.05 ? PLANK[2] : PLANK[0];
+        } else if (c === PATH) {
           if (u !== PATH || dn !== PATH || l !== PATH || r !== PATH) col = P.pathEdge;
           else if (at(x, y - 2) !== PATH || (f === 1 && at(x, y - 3) !== PATH)) col = P.pathShade;
           else col = h < 0.025 ? P.path[1] : h < 0.04 ? P.path[2] : P.path[0];
         } else if (c === WATER) {
           if (u !== WATER || dn !== WATER || l !== WATER || r !== WATER) col = P.waterEdge;
           else col = h < 0.012 ? P.water[2] : h < 0.05 ? P.water[1] : P.water[0];
+        } else if (c === SOIL) {
+          if (u !== SOIL || dn !== SOIL || l !== SOIL || r !== SOIL) col = SOIL_C[3];
+          else col = (gy >> L) % 5 === 0 ? SOIL_C[1] : (gy >> L) % 5 === 1 ? SOIL_C[2] : SOIL_C[0];
         } else if (c === FOREST) {
           if ((u === GRASS || dn === GRASS || l === GRASS || r === GRASS) && f === 1) col = P.townEdge;
           else col = h < 0.06 ? P.forest[1] : h < 0.08 ? P.forest[2] : P.forest[0];

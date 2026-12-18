@@ -47,7 +47,7 @@ function blob(g, cx, cy, rx, ry, color) {
 }
 
 // Adds a 1px outline around every opaque pixel, like hand-made pixel art.
-function outline(c, color) {
+export function outline(c, color) {
   const g = c.getContext('2d');
   const { width: w, height: h } = c;
   const d = g.getImageData(0, 0, w, h).data;

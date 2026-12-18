@@ -21,13 +21,30 @@ area(${AREA_ID})->.a;
 );
 out geom;`;
 
-const res = await fetch(ENDPOINT, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'farm-game-builder' },
-  body: 'data=' + encodeURIComponent(query),
-});
-if (!res.ok) throw new Error('Overpass error ' + res.status + ' ' + (await res.text()).slice(0, 300));
-const osm = await res.json();
+async function overpass(q, tries = 6) {
+  for (let i = 0, wait = 5000; ; i++, wait *= 2) {
+    try { return await overpassOnce(q); } catch (e) {
+      if (i >= tries - 1) throw e;
+      console.log('retrying in', wait / 1000, 's:', e.message.split('\n')[0]);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+async function overpassOnce(q) {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'farm-game-builder' },
+    body: 'data=' + encodeURIComponent(q),
+  });
+  if (!res.ok) throw new Error('Overpass error ' + res.status + ' ' + (await res.text()).slice(0, 300));
+  return res.json();
+}
+const osm = await overpass(query);
+// Big water bodies around the town (the Rivière des Mille Îles is a multipolygon relation).
+const BBOX = '45.640,-73.820,45.692,-73.750';
+const wet = await overpass(`[out:json][timeout:120];
+(rel["natural"="water"](${BBOX}); rel["waterway"="riverbank"](${BBOX}););
+out geom;`);
 
 const rel = osm.elements.find((e) => e.type === 'relation');
 const lat0 = (rel.bounds.minlat + rel.bounds.maxlat) / 2;
@@ -90,6 +107,20 @@ for (const r of boundary) for (let i = 0; i < r.length; i += 2) {
   minY = Math.min(minY, r[i + 1]); maxY = Math.max(maxY, r[i + 1]);
 }
 out.bounds = [minX, minY, maxX, maxY];
+// keep surrounding water rings, trimmed to points near the town so the file stays small
+const near = (x, y) => x > minX - 400 && x < maxX + 400 && y > minY - 400 && y < maxY + 400;
+for (const rel of wet.elements.filter((e) => e.type === 'relation')) {
+  const outer = rel.members.filter((m) => m.type === 'way' && m.role === 'outer' && m.geometry).map((m) => m.geometry);
+  for (const ring of stitch(outer)) {
+    const keep = [];
+    for (let i = 0; i < ring.length; i += 2) {
+      let x = ring[i], y = ring[i + 1];
+      if (!near(x, y)) { x = Math.max(minX - 400, Math.min(maxX + 400, x)); y = Math.max(minY - 400, Math.min(maxY + 400, y)); }
+      keep.push(x, y);
+    }
+    if (ring.some((v, i) => i % 2 === 0 && near(v, ring[i + 1]))) out.water.push(keep);
+  }
+}
 out.attribution = '© OpenStreetMap contributors (ODbL)';
 writeFileSync(new URL('../data/lorraine.json', import.meta.url), JSON.stringify(out));
 console.log(`roads ${out.roads.length}, lots ${out.lots.length}, water ${out.water.length}, streams ${out.streams.length}, woods ${out.woods.length}, parks ${out.parks.length}, rings ${boundary.length}`, out.bounds);
